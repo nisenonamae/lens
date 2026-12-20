@@ -83,6 +83,17 @@ a{color:var(--acc)}
 .imacts{display:flex;flex-wrap:wrap;gap:.35rem .5rem;align-items:center}
 .imseg{display:inline-flex;align-items:stretch;border:1px solid var(--rule);border-radius:999px;overflow:hidden;font-size:.78rem}.imseg b{font-weight:400;color:var(--sub);padding:.2rem .5rem;background:#1B1830}
 .imseg button,.imseg label{border:0;border-left:1px solid var(--rule);background:var(--card);color:var(--ink);padding:.2rem .65rem;cursor:pointer;font:inherit}.imseg button:active,.imseg label:active{background:color-mix(in srgb,var(--pc) 30%,var(--card))}.imadd{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--rule)}
+.cd .cdbig{font-size:1.05rem;color:var(--sub);font-variant-numeric:tabular-nums}.cd .cdbig b{font-size:2rem;color:var(--ink);margin:0 .1rem}
+.kchips{display:flex;gap:.3rem;flex-wrap:wrap;margin:0 0 .7rem}.kchips button{border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:.15rem .7rem;font-size:.8rem;cursor:pointer}.kchips button[aria-pressed="true"]{background:var(--acc);color:#16132A;border-color:var(--acc)}
+.shelfit{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:.55rem .7rem;margin:.4rem 0}.shelfit.rest{opacity:.5}.shelfit .kind,.rite-kind{font-size:.72rem;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:0 .5rem}
+.shelfit .tx{white-space:pre-wrap;font-size:.88rem;margin:.1rem 0 .3rem;word-break:break-word}
+.vgrid{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px}.vgrid i,.lg{display:inline-block;aspect-ratio:1;border-radius:3px;background:#151229;border:1px solid var(--rule)}
+.vgrid i.ok,.lg.ok{background:var(--ok);border-color:var(--ok)}.vgrid i.half,.lg.half{background:color-mix(in srgb,var(--ok) 45%,#151229);border-color:transparent}.vgrid i.ng,.lg.ng{background:#8E2A22;border-color:#8E2A22}.vgrid i.fut{opacity:.25}
+.lg{width:.8rem;vertical-align:-1px;margin-right:.2rem}.nightc{border:2px solid var(--pc)}
+.rate{display:flex;gap:.4rem;justify-content:center}.rate button{border:1px solid var(--rule);background:transparent;border-radius:999px;padding:.2rem .8rem;cursor:pointer}.rate button[aria-pressed="true"]{background:var(--pc);color:#16132A;border-color:var(--pc)}
+.rite-img{max-width:100%;max-height:38vh;border-radius:10px}.rite-video{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}
+.tg-row{display:grid;grid-template-columns:1fr 8.5rem 5rem auto;gap:.3rem;align-items:center;margin:.25rem 0}.tg-row input{padding:.35rem .45rem;border:1px solid var(--rule);border-radius:8px;background:#151229;min-width:0}
+.golinks{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.5rem}
 .rite-top{display:flex;justify-content:space-between;align-items:center;color:var(--sub);font-size:.84rem}
 .dots{display:flex;gap:.35rem}.dots span{width:.55rem;height:.55rem;border-radius:50%;background:var(--rule)}.dots span.on{background:var(--pc)}
 .rite-body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:.9rem;max-width:34rem;margin:0 auto;width:100%;animation:rise .5s ease}
@@ -173,6 +184,7 @@ nav.tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 3px 0 
 <div class="wrap">
   <section class="view" id="view-home">
     <header class="head"><h1>レンズ</h1><div class="sub" id="home-sub">—</div></header>
+    <div id="home-k"></div>
     <div id="home-top"></div>
     <div class="card"><h2>人物を選んで、なる<small>押すと、憑依の儀式へ</small></h2><div id="home-list"></div></div>
     <div id="home-paint"></div>
@@ -180,6 +192,10 @@ nav.tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 3px 0 
   <section class="view" id="view-book" hidden>
     <header class="head"><h1>人物帳</h1><div class="sub" id="book-sub">—</div></header>
     <div id="book-main"></div>
+  </section>
+  <section class="view" id="view-shelf" hidden>
+    <header class="head"><h1>棚</h1><div class="sub">なるときに出る材料</div></header>
+    <div id="shelf-main"></div>
   </section>
   <section class="view" id="view-paint" hidden>
     <header class="head"><h1>塗り替え</h1><div class="sub">ものの見え方を、プラスに塗り替える</div></header>
@@ -195,6 +211,10 @@ nav.tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 3px 0 
   </section>
   <section class="view" id="view-set" hidden>
     <header class="head"><h1>設定</h1><div class="sub" id="ver"></div></header>
+    <div class="card"><h2>目標の日<small>いまに残り時間を出す</small></h2><div id="tg-list"></div><button type="button" class="btn ghost sm" data-tg-add>目標の日を足す</button></div>
+    <div class="card"><h2>誓い<small>なる前に立て、夜に答え合わせ</small></h2><div class="grid2"><div class="f"><label for="s-night">夜の答え合わせの時刻</label><input id="s-night" type="time"></div></div>
+      <div class="f"><label for="s-links">なったあとに開く行き先(1行に1つ、「名前 URL」)</label><textarea id="s-links" rows="3"></textarea></div>
+      <button type="button" class="btn sm" data-kset-save>保存する</button> <span class="status" id="kset-status"></span></div>
     <div class="card"><h2>接続<small>GitHub</small></h2>
       <p class="note">人物と記録は notion-daily の roadmap/apps/lens/data.json に置きます。憲政院の理念は読むだけです。</p>
       <div class="grid2">
@@ -223,6 +243,7 @@ nav.tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 3px 0 
 <nav class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-view="home">いま</button>
   <button role="tab" aria-selected="false" data-view="book">人物帳</button>
+  <button role="tab" aria-selected="false" data-view="shelf">棚</button>
   <button role="tab" aria-selected="false" data-view="paint">塗り替え</button>
   <button role="tab" aria-selected="false" data-view="drill">問答</button>
   <button role="tab" aria-selected="false" data-view="log">記録</button>
@@ -344,11 +365,11 @@ const SE = (() => {
 <script>
 (function(){
 "use strict";
-const APP_VERSION = "2026-12-21 r11";
+const APP_VERSION = "2026-12-21 r12";
 const DATA = "roadmap/apps/lens/data.json";
 const K_CONS = "roadmap/apps/kenseiin/constitution.json", K_DATA = "roadmap/apps/kenseiin/data.json";
 const KEY_CONN = "lens-conn", KEY_LOCAL = "lens-local";
-const DEFAULTS = { version: 1, personas: [], active: null, logs: [], drills: [], reframes: [], settings: { depth: "normal", every: 20, inter: 60, ntfy: "" } };
+const DEFAULTS = { version: 1, personas: [], active: null, logs: [], drills: [], reframes: [], shelf: [], targets: [], vows: {}, links: [], settings: { depth: "normal", every: 20, inter: 60, ntfy: "", night: "21:00" } };
 const clone = o => JSON.parse(JSON.stringify(o));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -450,7 +471,7 @@ async function writeJson(p, obj, sha){
   if (!r.ok) { const e = new Error("保存できませんでした(" + r.status + ")"); e.status = r.status; throw e; }
   const o = await r.json(); return o.content && o.content.sha;
 }
-const norm = d => { const x = Object.assign(clone(DEFAULTS), d || {}); x.settings = Object.assign(clone(DEFAULTS.settings), (d && d.settings) || {}); return x; };
+const norm = d => { const x = Object.assign(clone(DEFAULTS), d || {}); x.settings = Object.assign(clone(DEFAULTS.settings), (d && d.settings) || {}); if (!x.vows || typeof x.vows !== "object" || Array.isArray(x.vows)) x.vows = {}; ["shelf", "targets", "links"].forEach(k => { if (!Array.isArray(x[k])) x[k] = []; }); return x; };
 async function commit(mutate){
   if (mutate(state.data) === false) return false;
   lsSet(KEY_LOCAL, state.data); renderAll();
@@ -468,7 +489,8 @@ async function loadAll(){
     const r = await readJson(DATA); state.data = norm(r.data); state.sha = r.sha;
     try { const [kc, kd] = await Promise.all([readJson(K_CONS), readJson(K_DATA)]); const arts = ((kc.data && kc.data.articles) || []).filter(a => String(a.text || "").trim()), ann = (kd.data && kd.data.ann) || {};
       const rin = arts.filter(a => (ann[a.id] || {}).kind === "理念"); state.rinen = (rin.length ? rin : arts).map(a => ({ id: a.id, title: a.title, text: a.text })); } catch (e) { state.rinen = []; }
-    lsSet(KEY_LOCAL, state.data); lsSet("lens-rinen", state.rinen); renderAll(); if (st) st.textContent = "読み込みました"; return true;
+    lsSet(KEY_LOCAL, state.data); lsSet("lens-rinen", state.rinen); renderAll(); if (st) st.textContent = "読み込みました";
+    if (!state.data.kmig) migrateK(); return true;
   } catch (err) { if (st) { st.classList.add("err"); st.textContent = err.message; } return false; }
 }
 let toastT = null;
@@ -483,6 +505,7 @@ const rinenOf = id => state.rinen.find(r => r.id === id) || null;
 
 /* ───────── いま ───────── */
 function renderHome(){
+  homeK();
   const d = state.data, a = d.active && P(d.active.id), top = document.getElementById("home-top");
   document.getElementById("home-sub").innerHTML = a ? esc(a.name) : "—";
   if (a) {
@@ -491,7 +514,7 @@ function renderHome(){
       '<button type="button" class="deep-btn" data-deepen title="濃くする">' + markHtml(a, 1.1) + "</button></div>" +
       "<dl>" + [["最初に問う", "think.first"], ["行動の型", "acts"], ["決してしない", "never"], ["自分への声", "voice.self"]].filter(([, k]) => get(a, k)).map(([l, k]) => "<dt>" + l + "</dt><dd>" + srcSym(a, k) + esc(get(a, k)) + "</dd>").join("") + "</dl>" +
       (d.active.situation ? '<p class="note">' + esc(d.active.situation) + (d.active.answer ? "<br>" + esc(d.active.answer) : "") + "</p>" : "") +
-      '<div class="row" style="margin-top:.6rem;justify-content:space-between"><button type="button" class="btn" data-exit>' + esc(get(a, "exit.motion") ? "退場する" : "退場する") + '</button><span><button type="button" class="btn ghost sm" data-reenter>入り直す</button> <button type="button" class="linkbtn" data-back-in>引き戻された</button></span></div>' +
+      '<div class="row" style="margin-top:.6rem;justify-content:space-between"><button type="button" class="btn" data-exit>' + esc(get(a, "exit.motion") ? "退場する" : "退場する") + '</button><span><button type="button" class="btn ghost sm" data-reenter>入り直す</button> <button type="button" class="linkbtn" data-back-in>引き戻された</button></span></div>' + ((d.links || []).length ? '<div class="golinks">' + d.links.map(l => '<a class="btn ghost sm" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + "</a>").join("") + "</div>" : "") +
       ((state.data.logs.find(x => x.id === d.active.logId) || {}).depths ? '<p class="note" style="margin:.4rem 0 0">濃さ:' + esc(trail(state.data.logs.find(x => x.id === d.active.logId))) + "</p>" : "") + "</div>";
   } else {
     const r = state.rinen.length ? state.rinen[new Date(taskDay()).getUTCDate() % state.rinen.length] : null;
@@ -593,9 +616,9 @@ function watch(){
 }
 
 /* ───────── 入る儀式(短い・ふつう・深い)・退場と幕間・引き戻されたとき ───────── */
-const STEPS = { short: ["整える", "名", "イメージ", "体", "声", "なる"], normal: ["置く", "整える", "名", "イメージ", "世界", "体", "声", "受け取る", "なる"], deep: ["置く", "整える", "名", "イメージ", "世界", "記憶", "体", "声", "答える", "受け取る", "なる"] };
+const STEPS = { short: ["整える", "名", "イメージ", "材料", "体", "声", "誓い", "なる"], normal: ["置く", "整える", "名", "イメージ", "材料", "世界", "体", "声", "受け取る", "誓い", "なる"], deep: ["置く", "整える", "名", "イメージ", "材料", "世界", "記憶", "体", "声", "答える", "受け取る", "誓い", "なる"] };
 // 「イメージ」は、その人のイメージの数だけ「イメージ#0」「イメージ#1」…に広げる(なければ飛ばす)
-const riteSteps = (p, list) => list.flatMap(n => n === "イメージ" ? (p.images || []).map((_, i) => "イメージ#" + i) : [n]);
+const riteSteps = (p, list) => list.flatMap(n => n === "イメージ" ? (p.images || []).map((_, i) => "イメージ#" + i) : n === "材料" ? ((state.data.shelf || []).some(it => !it.rest) ? [n] : []) : [n]);
 
 /* ───────── まとめて入れる・書き出す ─────────
    形式:{ "lens": "personas", "personas": [ { "name", "mark", "emoji", "color", "fields": { 項目のキー: 中身 }, "src": { 項目のキー: "■" | "▲" | "◆" | "？" } } ] }
@@ -669,11 +692,19 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
   b.textContent = v ? SRC[v][0] : "・"; b.title = v ? SRC[v][1] : "根拠の記号(押すと切り替わる)"; b.setAttribute("aria-label", "根拠の記号:" + (v ? SRC[v][1] : "なし")); });
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-sw]"); if (!b) return; const inp = document.querySelector('[data-pf="color"]'); if (inp) { inp.value = b.dataset.sw.toLowerCase(); updateMarkPreview(); } });
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-bp-done]"); if (!b || !state.rite) return; const r = state.rite; r.done = r.done || {}; r.done[b.dataset.bpDone] = !r.done[b.dataset.bpDone]; renderRite(); });
-function startRite(id, from){ hideCue(); state.rite = { kind: "on", id, steps: riteSteps(P(id) || {}, STEPS[state.data.settings.depth] || STEPS.normal), step: 0, situation: "", answer: "", put: "", breaths: 0, ans: {}, from: from || null }; se("open"); renderRite(); }
+function startRite(id, from){ hideCue(); const it0 = pickItem(state.data.shelf || [], taskDay()), tv = state.data.vows[taskDay()];
+  if (it0) commitQuiet(d => { const x = (d.shelf || []).find(y => y.id === it0.id); if (!x) return false; x.lastShown = taskDay(); x.shownN = (x.shownN || 0) + 1; });
+  state.rite = { item: it0 ? it0.id : null, rated: null, vow: tv ? tv.vow : "", kind: "on", id, steps: riteSteps(P(id) || {}, STEPS[state.data.settings.depth] || STEPS.normal), step: 0, situation: "", answer: "", put: "", breaths: 0, ans: {}, from: from || null }; se("open"); renderRite(); }
 function startOff(){ const a = state.data.active; if (!a) return; hideCue(); state.rite = { kind: "off", id: a.id, steps: ["退場", "日誌", "幕間"], step: 0, diary: "" }; renderRite(); }
 function startBack(){ const a = state.data.active; if (!a) return; hideCue(); state.rite = { kind: "back", id: a.id, steps: ["入口", "声", "世界"], step: 0 }; renderRite(); }
 let breathT = null, interT = null;
 function stepBody(r, p, name){
+  if (name === "材料") { const it = (state.data.shelf || []).find(x => x.id === r.item); if (!it) return '<div class="rite-h">棚から</div><div class="rite-text">棚に材料がありません。</div>';
+    const yt = parseYT(it.url);
+    return '<div class="rite-h">棚から・' + esc(it.kind || "理由") + "</div>" + (it.title ? '<div class="rite-big" style="font-size:1.6rem">' + esc(it.title) + "</div>" : "") + (it.text ? '<div class="rite-text">' + esc(it.text) + "</div>" : "") +
+      (yt ? '<iframe class="rite-video" src="https://www.youtube.com/embed/' + esc(yt) + '?rel=0&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen title="動画"></iframe>' : isImg(it.url) ? '<img class="rite-img" alt="" src="' + esc(it.url) + '">' : it.url ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener">開く</a>' : "") +
+      '<div class="rate">' + [["good", "効いた"], ["mid", "ふつう"], ["bad", "効かない"]].map(([k, l]) => '<button type="button" data-rate="' + k + '" aria-pressed="' + (r.rated === k) + '">' + l + "</button>").join("") + '</div><div class="note">押さなくても進める</div>'; }
+  if (name === "誓い") return '<div class="mkbig">' + markHtml(p, 2.4) + '</div><div class="rite-h">誓う</div><div class="rite-text">' + esc(p.name) + 'として、今日、必ずやること</div><textarea id="rt-vow" rows="2" maxlength="120" placeholder="例:数学の演習を3題、言い訳せずに最後まで解き切る">' + esc(r.vow || "") + '</textarea><div class="note">夜 ' + esc(state.data.settings.night || "21:00") + " に答え合わせ。書かなくても進める</div>";
   if (/^イメージ#/.test(name)) { const im = (p.images || [])[+name.split("#")[1]] || {};
     return '<div class="rite-h">' + esc(im.sense || "イメージ") + '</div><div class="rite-text">' + esc(im.text || "") + "</div>"; }
   if (name === "置く") return '<div class="rite-h">置く</div><div class="rite-text">今、頭の中にあることを書いて、ここに置いていく。</div><textarea id="rt-put" rows="4" placeholder="不安、やり残し、気になっていること">' + esc(r.put) + '</textarea><div class="note">出てきたときに、ここにある</div>';
@@ -724,7 +755,7 @@ function renderRite(){
   if (inter && r.interEnd > now()) interT = setInterval(() => { const n = document.getElementById("int-n"), left = Math.ceil((r.interEnd - now()) / 1000); if (left <= 0) { clearInterval(interT); renderRite(); se("tap"); } else if (n) n.textContent = left; }, 500);
 }
 function readRite(){ const r = state.rite; if (!r) return; const v = id => { const el = document.getElementById(id); return el ? el.value : null; };
-  if (v("rt-sit") != null) r.situation = v("rt-sit"); if (v("rt-ans") != null) r.answer = v("rt-ans"); if (v("rt-put") != null) r.put = v("rt-put"); if (v("rt-diary") != null) r.diary = v("rt-diary");
+  if (v("rt-sit") != null) r.situation = v("rt-sit"); if (v("rt-ans") != null) r.answer = v("rt-ans"); if (v("rt-put") != null) r.put = v("rt-put"); if (v("rt-diary") != null) r.diary = v("rt-diary"); if (v("rt-vow") != null) r.vow = v("rt-vow");
   document.querySelectorAll("[data-rt-q]").forEach(t => { r.ans[t.dataset.rtQ] = t.value; }); }
 // 記録だけを、画面を描き直さずに残す(濃くするボタンなど、入りきっている最中のもの)
 async function commitQuiet(mutate){ if (mutate(state.data) === false) return; lsSet(KEY_LOCAL, state.data); if (!state.conn) return;
@@ -855,6 +886,105 @@ document.addEventListener("change", async e => { const t = e.target; if (!t || !
     try { const sh = await shrink(f), path = MEDIA + im.id + "-" + Date.now().toString(36) + "." + sh.ext; await mediaPut(path, await blobB64(sh.blob), sh.mime);
       await commit(d => { const x = d.personas.find(y => y.id === pid), m = x && x.images && x.images[i]; if (!m) return false; m.media = { kind: "img", path, mime: sh.mime }; }); imThumbs(); se("save"); toast("絵を入れました"); }
     catch (err) { toast("入れられませんでした(" + (err.message || err) + ")"); } } });
+/* ───────── 活力バッテリーから移したもの(r12):棚・誓い・目標の日・行き先 ─────────
+   バッテリー・充電はなくした(存在しない量を管理しない)。材料は憑依の儀式の「材料」で1つ出る。誓いは「なる」の直前に立て、夜に答え合わせ */
+const KINDS = ["理由", "手紙", "名言", "動画", "画像", "体験記", "ライバル", "そのほか"];
+const K_DIR = "roadmap/apps/katsuryoku";
+const addDays = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+const daysBetween = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
+function effOf(it){ const r = it.rates || {}, n = (r.good || 0) + (r.mid || 0) + (r.bad || 0); return n ? ((r.good || 0) + (r.mid || 0) * 0.5) / n : 0.6; }
+// 出す材料:最近見ていないもの・効き目の高いものを優先(慣れて効かなくなるのを防ぐ)
+function pickItem(items, today){ const live = items.filter(it => !it.rest); if (!live.length) return null; const fresh = live.filter(it => it.lastShown !== today), pool = fresh.length ? fresh : live; let best = null, bs = -1;
+  for (const it of pool) { const since = it.lastShown ? Math.max(0, daysBetween(it.lastShown, today)) : 30, sc = (Math.min(since, 30) + 1) * (0.3 + effOf(it) * 1.4) * (0.7 + Math.random() * 0.6); if (sc > bs) { bs = sc; best = it; } } return best; }
+function parseYT(url){ const v = /[?&]v=([\w-]{11})/.exec(url || "") || /youtu\.be\/([\w-]{11})/.exec(url || "") || /\/(?:shorts|live|embed)\/([\w-]{11})/.exec(url || ""); return v ? v[1] : null; }
+const isImg = u => /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(u || "");
+function untilTarget(t, n){ const at = Date.parse(t.date + "T" + (t.time || "00:00") + ":00+09:00"); if (!isFinite(at)) return null; const ms = at - n; if (ms <= 0) return { past: true };
+  const sec = Math.floor(ms / 1000), d = Math.floor(sec / 86400), today = taskDay(n), wd = new Date(today + "T00:00:00Z").getUTCDay();
+  return { ms, d, h: Math.floor(sec % 86400 / 3600), m: Math.floor(sec % 3600 / 60), s: sec % 60, sundays: Math.max(0, Math.floor((daysBetween(today, t.date) + wd) / 7)), weeks: Math.floor(d / 7) }; }
+const nextTarget = () => (state.data.targets || []).map(t => ({ t, u: untilTarget(t, now()) })).filter(x => x.u && !x.u.past).sort((a, b) => a.u.ms - b.u.ms)[0] || null;
+const p2 = n => String(n).padStart(2, "0");
+const cdHtml = u => '<b>' + u.d + "</b>日<b>" + p2(u.h) + "</b>:<b>" + p2(u.m) + "</b>:<b>" + p2(u.s) + "</b>";
+function tickCd(){ const el = document.querySelector("[data-cd]"); if (!el) return; const x = nextTarget(); if (x) el.innerHTML = cdHtml(x.u); }
+const nightNow = () => hm(now()) >= (state.data.settings.night || "21:00");
+// 答え合わせがまだの誓い:今日(夜になっていたら)か、昨日
+function pendingVow(){ const td = taskDay(), y = addDays(td, -1), V = state.data.vows || {};
+  if (V[td] && !V[td].result && nightNow()) return td; if (V[y] && !V[y].result) return y; return null; }
+function homeK(){
+  const box = document.getElementById("home-k"); if (!box) return; const d = state.data, x = nextTarget(), pv = pendingVow(), td = taskDay(), tv = d.vows[td];
+  const vp = v => { const p = P(v.pid); return '<div class="qa" style="' + (p ? pc(p) : "") + '"><div class="q">' + (p ? esc(p.name) + "として・" : "") + hm(v.at) + '</div><div class="a">' + esc(v.vow) + "</div></div>"; };
+  box.innerHTML = (pv ? '<div class="card nightc" style="' + (P(d.vows[pv].pid) ? pc(P(d.vows[pv].pid)) : "") + '"><h2>答え合わせ<small>' + (pv === td ? "今日" : "昨日") + "の誓い</small></h2>" + vp(d.vows[pv]) +
+      '<div class="row" style="margin-top:.5rem"><button type="button" class="btn" data-ans="done" data-day="' + pv + '">果たした</button><button type="button" class="btn ghost" data-ans="part" data-day="' + pv + '">半分</button><button type="button" class="btn ghost" data-ans="no" data-day="' + pv + '">果たせなかった</button></div>' +
+      '<div class="f" style="margin-top:.5rem"><label for="ans-note">ひとこと(なくてもいい)</label><input id="ans-note" placeholder="例:3題目で30分止まったが、最後まで書いた"></div></div>' : "") +
+    (x ? '<div class="card cd"><h2>' + esc(x.t.name) + "まで<small>" + md(x.t.date) + " " + esc(x.t.time || "") + '</small></h2><div class="cdbig" data-cd>' + cdHtml(x.u) + '</div><div class="note">日曜はあと' + x.u.sundays + "回・週はあと" + x.u.weeks + "つ</div></div>" : "") +
+    (tv && pv !== td ? '<div class="card"><h2>今日の誓い<small>夜 ' + esc(d.settings.night || "21:00") + " に答え合わせ</small></h2>" + vp(tv) + (tv.result ? '<div class="note">' + ({ done: "果たした", part: "半分", no: "果たせなかった" }[tv.result]) + "</div>" : '<div class="note">連続 ' + vowStreak() + "日</div>") + "</div>" : "");
+}
+function vowStreak(){ const V = state.data.vows || {}, td = taskDay(); let d = V[td] && V[td].result === "done" ? td : addDays(td, -1), n = 0; while (V[d] && V[d].result === "done") { n++; d = addDays(d, -1); } return n; }
+function vowLogHtml(){
+  const V = state.data.vows || {}, td = taskDay(), wd = (new Date(td + "T00:00:00Z").getUTCDay() + 6) % 7, start = addDays(td, -wd - 7 * 11); let cells = "";
+  for (let i = 0; i < 84; i++) { const d = addDays(start, i), v = V[d]; cells += '<i class="' + (d > td ? "fut" : v ? ({ done: "ok", part: "half", no: "ng" }[v.result] || "") : "") + '" title="' + md(d) + (v ? " " + esc(v.vow) : "") + '"></i>'; }
+  const all = Object.values(V), ok = all.filter(v => v.result === "done").length;
+  return '<div class="card"><h2>誓い<small>直近12週</small></h2><div class="vgrid">' + cells + '</div><div class="row note" style="margin-top:.4rem"><span><i class="lg ok"></i>果たした</span><span><i class="lg half"></i>半分</span><span><i class="lg ng"></i>果たせなかった</span><span><i class="lg"></i>答えていない・誓っていない</span></div>' +
+    '<div class="note">これまで ' + all.length + "日誓い・" + ok + "日果たした・連続 " + vowStreak() + "日</div></div>";
+}
+async function scheduleNight(){
+  const topic = ntfyTopic(), nt = state.data.settings.night || "21:00"; if (!topic) return; const td = taskDay(), at = Date.parse(td + "T" + nt + ":00+09:00");
+  if (!(at > now())) return; const v = state.data.vows[td]; if (!v || v.ntfy) return;
+  try { const j = await ntfySend(topic, "今日の誓い:" + v.vow, { delay: Math.round((at - now()) / 60000) + "m", title: "答え合わせ", priority: 4, tags: "crossed_swords", click: appUrl() }); await commitQuiet(d => { if (!d.vows[td]) return false; d.vows[td].ntfy = j.id || 1; }); } catch (e) {}
+}
+let shKind = "", shEdit = null;
+function renderShelf(){
+  const box = document.getElementById("shelf-main"); if (!box) return; const items = state.data.shelf || [], ls = items.filter(it => !shKind || (it.kind || "理由") === shKind);
+  const today = taskDay(), ago = d => { if (!d) return "まだ出ていない"; const n = daysBetween(d, today); return n <= 0 ? "今日" : n === 1 ? "昨日" : n + "日前"; };
+  const ed = shEdit && items.find(x => x.id === shEdit), f = ed || {};
+  box.innerHTML = '<div class="kchips">' + ["", ...KINDS].map(k => '<button type="button" data-sh-kind="' + k + '" aria-pressed="' + (shKind === k) + '">' + (k || "すべて") + "</button>").join("") + "</div>" +
+    '<div class="card"><h2>材料<small>' + items.filter(it => !it.rest).length + "つ" + (items.some(it => it.rest) ? "(休み " + items.filter(it => it.rest).length + ")" : "") + "</small></h2>" +
+    (ls.length ? ls.map(it => '<div class="shelfit' + (it.rest ? " rest" : "") + '"><div class="row" style="justify-content:space-between"><span class="kind">' + esc(it.kind || "理由") + '</span><span class="note" style="margin:0">最後に出た ' + ago(it.lastShown) + "</span></div>" +
+      (it.title ? "<b>" + esc(it.title) + "</b>" : "") + (it.text ? '<div class="tx">' + esc(it.text) + "</div>" : "") + (it.url ? '<div class="note" style="margin:0"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.url.slice(0, 40)) + "</a></div>" : "") +
+      '<div class="row" style="justify-content:space-between"><span class="note" style="margin:0">効き目 <span class="bar"><i style="width:' + Math.round(effOf(it) * 100) + '%"></i></span></span><span><button type="button" class="linkbtn" data-sh-edit="' + esc(it.id) + '">直す</button> <button type="button" class="linkbtn" data-sh-rest="' + esc(it.id) + '">' + (it.rest ? "戻す" : "休ませる") + '</button> <button type="button" class="linkbtn del" data-sh-del="' + esc(it.id) + '">消す</button></span></div></div>').join("")
+      : '<p class="note">' + (items.length ? "この種類の材料はまだない。" : "なぜやるのか、効く言葉・動画・ライバルを置いておく。憑依の儀式の途中で1つずつ出る。") + "</p>") + "</div>" +
+    '<div class="card" id="sh-form"><h2>' + (ed ? "直す" : "足す") + '</h2><div class="grid2"><div class="f"><label for="sh-k">種類</label><select id="sh-k">' + KINDS.map(k => "<option" + ((f.kind || shKind || "理由") === k ? " selected" : "") + ">" + k + "</option>").join("") + '</select></div><div class="f"><label for="sh-t">見出し</label><input id="sh-t" value="' + esc(f.title || "") + '" placeholder="例:なぜ東大に行くのか"></div></div>' +
+    '<div class="f"><label for="sh-x">中身</label><textarea id="sh-x" rows="3">' + esc(f.text || "") + '</textarea></div><div class="f"><label for="sh-u">URL(動画・画像・ページ。なくてもいい)</label><input id="sh-u" value="' + esc(f.url || "") + '"></div>' +
+    '<div class="row"><button type="button" class="btn sm" data-sh-save>' + (ed ? "直す" : "棚に置く") + "</button>" + (ed ? '<button type="button" class="linkbtn" data-sh-x>やめる</button>' : "") + "</div></div>";
+}
+function tgList(){ const box = document.getElementById("tg-list"); if (!box) return; const ts = state.data.targets || [];
+  box.innerHTML = ts.length ? ts.map((t, i) => '<div class="tg-row"><input data-tg="' + i + ':name" value="' + esc(t.name) + '" placeholder="名前"><input type="date" data-tg="' + i + ':date" value="' + esc(t.date) + '"><input type="time" data-tg="' + i + ':time" value="' + esc(t.time || "") + '"><button type="button" class="linkbtn del" data-tg-del="' + i + '">消す</button></div>').join("") + '<p class="note">直したら、下の「誓い」の「保存する」で残る</p>' : '<p class="note">まだない。</p>'; }
+async function kAction(b){
+  const d = b.dataset;
+  if (d.rate) { const r = state.rite; if (!r || !r.item) return true; const k = d.rate, prev = r.rated; r.rated = k; renderRite();
+    await commitQuiet(dd => { const it = (dd.shelf || []).find(x => x.id === r.item); if (!it) return false; it.rates = it.rates || { good: 0, mid: 0, bad: 0 }; if (prev) it.rates[prev] = Math.max(0, (it.rates[prev] || 0) - 1); it.rates[k] = (it.rates[k] || 0) + 1; }); return true; }
+  if (d.shKind != null) { shKind = d.shKind; renderShelf(); return true; }
+  if (d.shX != null) { shEdit = null; renderShelf(); return true; }
+  if (d.shEdit) { shEdit = d.shEdit; renderShelf(); const f = document.getElementById("sh-form"); if (f) f.scrollIntoView({ block: "center" }); return true; }
+  if (d.shSave != null) { const v = id => (document.getElementById(id) || {}).value || "", it = { kind: v("sh-k"), title: v("sh-t").trim(), text: v("sh-x").trim(), url: v("sh-u").trim() };
+    if (!it.title && !it.text && !it.url) { toast("見出しか中身を入れてください"); return true; } const id = shEdit;
+    await commit(dd => { dd.shelf = dd.shelf || []; if (id) { const x = dd.shelf.find(y => y.id === id); if (!x) return false; Object.assign(x, it); } else dd.shelf.push(Object.assign({ id: "k" + uid(), created: taskDay(), rates: { good: 0, mid: 0, bad: 0 } }, it)); });
+    shEdit = null; renderShelf(); se("save"); toast(id ? "直しました" : "棚に置きました"); return true; }
+  if (d.shRest) { await commit(dd => { const x = (dd.shelf || []).find(y => y.id === d.shRest); if (!x) return false; x.rest = !x.rest; }); return true; }
+  if (d.shDel) { if (!confirm("この材料を消しますか。")) return true; await commit(dd => { dd.shelf = (dd.shelf || []).filter(y => y.id !== d.shDel); }); return true; }
+  if (d.ans) { const day = d.day, note = ((document.getElementById("ans-note") || {}).value || "").trim(); await commit(dd => { const v = dd.vows[day]; if (!v) return false; v.result = d.ans; v.note = note; v.answeredAt = now(); }); se(d.ans === "done" ? "fanfare" : "save"); return true; }
+  if (d.tgAdd != null) { await commit(dd => { dd.targets = dd.targets || []; dd.targets.push({ id: "t" + uid(), name: "新しい目標", date: addDays(taskDay(), 30), time: "09:00" }); }); tgList(); return true; }
+  if (d.tgDel != null) { await commit(dd => { dd.targets.splice(+d.tgDel, 1); }); tgList(); return true; }
+  if (d.ksetSave != null) { const tg = (state.data.targets || []).map(t => Object.assign({}, t)); document.querySelectorAll("[data-tg]").forEach(el => { const [i, k] = el.dataset.tg.split(":"); if (tg[+i]) tg[+i][k] = el.value.trim(); });
+    const night = (document.getElementById("s-night") || {}).value || "21:00", links = ((document.getElementById("s-links") || {}).value || "").split(/\n/).map(x => x.trim()).filter(Boolean).map(x => { const m = /^(.*?)\s+(https?:\/\/\S+)$/.exec(x); return m ? { name: m[1], url: m[2] } : null; }).filter(Boolean);
+    await commit(dd => { dd.targets = tg; dd.links = links; dd.settings.night = night; }); document.getElementById("kset-status").textContent = "保存しました"; return true; }
+  return false;
+}
+// 活力バッテリーの中身(棚・目標の日・行き先・誓いの記録)を、一度だけレンズへ移す。バッテリーは移さない
+async function listDir(pth){ const r = await fetch(api(pth) + "?ref=" + encodeURIComponent(state.conn.branch || "main"), { headers: hdr(), cache: "no-store" }); if (!r.ok) return []; const l = await r.json(); return Array.isArray(l) ? l : []; }
+async function migrateK(){
+  if (!state.conn || state.migrating) return; state.migrating = true;
+  try {
+    const k = (await readJson(K_DIR + "/data.json")).data, vows = {};
+    for (const f of (await listDir(K_DIR + "/log")).filter(f => /^\d{4}-\d{2}\.json$/.test(f.name))) { const m = (await readJson(K_DIR + "/log/" + f.name)).data || {};
+      (m.entries || []).slice().sort((a, b) => a.at - b.at).forEach(e => { if (e.type === "rite" && e.vow) vows[e.date] = Object.assign(vows[e.date] || {}, { vow: e.vow, at: e.at }); if (e.type === "answer") vows[e.date] = Object.assign(vows[e.date] || { vow: e.vow || "" }, { result: e.result, answeredAt: e.at }); }); }
+    await commit(d => { if (d.kmig) return false;
+      if (k) { const have = new Set((d.shelf || []).map(x => x.id)); d.shelf = (d.shelf || []).concat((k.items || []).filter(x => !have.has(x.id)).map(x => Object.assign({}, x, { text: x.text || x.body || "" })));
+        if (!(d.targets || []).length) d.targets = (k.targets || []).map(t => Object.assign({}, t)); if (!(d.links || []).length) d.links = (k.links || []).slice(); if (k.night) d.settings.night = k.night; }
+      Object.entries(vows).forEach(([day, v]) => { if (!d.vows[day]) d.vows[day] = v; }); d.kmig = taskDay(); });
+    toast("活力バッテリーの棚と誓いを移しました");
+  } catch (e) { toast("活力バッテリーから移せませんでした(" + e.message + ")"); }
+  state.migrating = false;
+}
 function renderBook(){ renderBook0(); setTimeout(imThumbs, 0); }
 function renderBook0(){
   const d = state.data, box = document.getElementById("book-main");
@@ -915,7 +1045,8 @@ function pickSituation(){
 }
 
 /* ───────── 記録 ───────── */
-function renderLog(){
+function renderLog(){ renderLog0(); const box = document.getElementById("log-main"); if (box) box.insertAdjacentHTML("afterbegin", vowLogHtml()); }
+function renderLog0(){
   const d = state.data, box = document.getElementById("log-main");
   const stats = d.personas.map(p => { const ls = d.logs.filter(l => l.personaId === p.id), dp = ls.filter(l => l.depth);
     const ins = ls.map(l => (l.depths || []).find(x => x.k === "in")).filter(Boolean).map(x => x.v), res = ls.flatMap(l => (l.depths || []).filter(x => x.k === "re").map(x => x.v)), mean = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : null;
@@ -931,7 +1062,7 @@ function renderLog(){
       return '<li><span class="t">' + md(taskDay(l.from)) + " " + hm(l.from) + (l.to ? "〜" + hm(l.to) : "") + "</span> " + esc(p ? markText(p) + " " + p.name : "(消した人物)") + (l.depth ? "・なりきり " + l.depth + "/5" : "") + (l.depths && l.depths.length ? '<br><small>濃さの流れ:' + esc(trail(l)) + "</small>" : "") +
         (l.situation ? '<br><small>状況:' + esc(l.situation) + "</small>" : "") + (l.diary ? '<br><small>日誌:' + esc(l.diary) + "</small>" : "") + (l.slip ? '<br><small>素に戻ったところ:' + esc(l.slip) + "</small>" : "") + (l.seen ? '<br><small>見えたこと・やったこと:' + esc(l.seen) + "</small>" : "") + "</li>"; }).join("") || '<li class="note">まだありません。</li>') + "</ul></div>";
 }
-function renderSet(){ const st = state.data.settings, set = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = String(v); }; set("s-depth", st.depth); set("s-every", st.every); set("s-inter", st.inter); set("s-ntfy", st.ntfy || ""); set("s-aichat", st.aichat || ""); }
+function renderSet(){ const st = state.data.settings, set = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = String(v); }; set("s-depth", st.depth); set("s-every", st.every); set("s-inter", st.inter); set("s-ntfy", st.ntfy || ""); set("s-aichat", st.aichat || ""); set("s-night", st.night || "21:00"); set("s-links", (state.data.links || []).map(l => l.name + " " + l.url).join("\n")); tgList(); }
 /* ───────── 塗り替え:タスクなどへのマイナスのイメージを、本当にある良い面へ塗り替える ─────────
    札:対象・今のイメージ・新しいイメージ・合言葉。
    やってみたあとは、マイナスを選ばせない。どちらを選んでも前に進む:
@@ -1004,6 +1135,7 @@ function renderPaint(){
 document.addEventListener("click", async e => {
   const q = s => e.target.closest && e.target.closest(s); let b; const today = () => new Date(Date.now() - 4 * 3600e3 + 9 * 3600e3).toISOString().slice(0, 10);
     if ((b = q("[data-im-add],[data-im-del],[data-im-unmedia],[data-im-ask],[data-im-paste],[data-im-code]")) && await imAction(b)) return;
+    if ((b = q("[data-rate],[data-sh-kind],[data-sh-save],[data-sh-edit],[data-sh-rest],[data-sh-del],[data-sh-x],[data-ans],[data-tg-add],[data-tg-del],[data-kset-save]")) && await kAction(b)) return;
   if (q("[data-pt-new]")) { state.paintEdit = "new"; renderPaint(); return; }
   if ((b = q("[data-pt-edit]"))) { state.paintEdit = b.dataset.ptEdit; renderPaint(); return; }
   if (q("[data-pt-cancel]")) { state.paintEdit = null; renderPaint(); return; }
@@ -1026,7 +1158,7 @@ document.addEventListener("click", async e => {
   if ((b = q("[data-pt-archive]"))) { const id = b.dataset.ptArchive; await commit(dd => { const r = (dd.reframes || []).find(x => x.id === id); if (r) r.archived = today(); }); return; }
   if ((b = q("[data-pt-unarchive]"))) { const id = b.dataset.ptUnarchive; await commit(dd => { const r = (dd.reframes || []).find(x => x.id === id); if (r) delete r.archived; }); return; }
 });
-function renderAll(){ renderHome(); renderBook(); renderPaint(); renderDrill(); renderLog(); renderSet(); }
+function renderAll(){ renderShelf(); renderHome(); renderBook(); renderPaint(); renderDrill(); renderLog(); renderSet(); }
 
 /* ───────── 操作(入力欄の値は、押した瞬間に読み取ってから変更を渡す) ───────── */
 function showView(name){ renderAll(); document.querySelectorAll(".view").forEach(v => v.hidden = v.id !== "view-" + name); document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", String(x.dataset.view === name))); window.scrollTo(0, 0); }
@@ -1058,7 +1190,9 @@ function bind(){
       await commit(d => { if (d.active) { const l = d.logs.find(x => x.id === d.active.logId); if (l && !l.to) l.to = t; }
         d.logs.push({ id: lid, personaId: r.id, from: t, situation: r.situation.trim(), answer: r.answer.trim(), put: r.put.trim() });
         d.active = { id: r.id, at: t, situation: r.situation.trim(), answer: r.answer.trim(), logId: lid };
-        const p = d.personas.find(x => x.id === r.id); if (p) { p.interview = p.interview || {}; Object.keys(ans).forEach(k => { if (String(ans[k] || "").trim()) p.interview[k] = ans[k].trim(); }); } });
+        const p = d.personas.find(x => x.id === r.id); if (p) { p.interview = p.interview || {}; Object.keys(ans).forEach(k => { if (String(ans[k] || "").trim()) p.interview[k] = ans[k].trim(); }); }
+        const vw = String(r.vow || "").trim(), td = taskDay(t); if (vw) { const old = d.vows[td]; d.vows[td] = Object.assign({}, old && old.vow === vw ? old : {}, { vow: vw, pid: r.id, at: t }); } });
+      if (String(r.vow || "").trim()) scheduleNight();
       state.rite = null; state.lastCue = t; state.signShown = false; renderRite(); se("fanfare");
       cancelCues(oldCues); askInDepth(); scheduleCues(); return; }
     if (q("[data-rt-backdone]")) { state.rite = null; renderRite(); await commitQuiet(d => { const l = d.logs.find(x => x.id === (d.active || {}).logId); if (l) l.slips = (l.slips || 0) + 1; }); state.lastCue = now(); return; }
@@ -1129,6 +1263,7 @@ function boot(){
   if (c && c.token) { state.conn = c; loadAll(); }
   setTimeout(checkReentryHash, 400);
   setInterval(watch, 15000);
+  setInterval(tickCd, 1000);
   // 幕間のあとに入る人物が決まっていれば、数え終わったらそのまま入る
   setInterval(() => { const r = state.rite; if (r && r.kind === "off" && r.steps[r.step] === "幕間" && r.nextId && r.interEnd && now() >= r.interEnd) startRite(r.nextId); }, 500);
 }
