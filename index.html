@@ -73,6 +73,16 @@ a{color:var(--acc)}
 .rite{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--pc) 28%,#1B1830) 0%,#0D0B1A 72%);display:flex;flex-direction:column;
   padding:calc(1rem + env(safe-area-inset-top)) 1.2rem calc(1.2rem + env(safe-area-inset-bottom));overflow:auto}
 .rite[hidden]{display:none}
+.im-layer{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}.im-layer canvas,.im-layer img,.im-layer iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.rite.im .rite-top,.rite.im .rite-body,.rite.im .rite-nav{position:relative;z-index:1}.rite.im .rite-body{justify-content:flex-end;padding-bottom:1.2rem}
+.rite.im .rite-text,.rite.im .rite-h{text-shadow:0 2px 16px #0D0B1A,0 0 4px #0D0B1A}
+.imc{display:flex;gap:.7rem;align-items:flex-start;padding:.55rem 0;border-top:1px solid var(--rule)}.imc:first-of-type{border-top:0}
+.imth{position:relative;width:4.6rem;height:4.6rem;flex:none;border-radius:10px;overflow:hidden;background:#0D0B1A;border:1px solid var(--rule)}.imth canvas,.imth img,.imth iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;pointer-events:none}
+.imth .imk{position:absolute;left:.25rem;bottom:.2rem;font-size:.62rem;color:#fff;background:rgba(13,11,26,.7);border-radius:4px;padding:0 .3rem}
+.imb{flex:1;min-width:0}.imb .imsn{font-size:.75rem;font-weight:700;color:var(--pc)}.imb textarea,#im-code{width:100%;margin:.2rem 0 .35rem;padding:.45rem .55rem;border:1px solid var(--rule);border-radius:8px;background:#151229}
+.imacts{display:flex;flex-wrap:wrap;gap:.35rem .5rem;align-items:center}
+.imseg{display:inline-flex;align-items:stretch;border:1px solid var(--rule);border-radius:999px;overflow:hidden;font-size:.78rem}.imseg b{font-weight:400;color:var(--sub);padding:.2rem .5rem;background:#1B1830}
+.imseg button,.imseg label{border:0;border-left:1px solid var(--rule);background:var(--card);color:var(--ink);padding:.2rem .65rem;cursor:pointer;font:inherit}.imseg button:active,.imseg label:active{background:color-mix(in srgb,var(--pc) 30%,var(--card))}.imadd{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--rule)}
 .rite-top{display:flex;justify-content:space-between;align-items:center;color:var(--sub);font-size:.84rem}
 .dots{display:flex;gap:.35rem}.dots span{width:.55rem;height:.55rem;border-radius:50%;background:var(--rule)}.dots span.on{background:var(--pc)}
 .rite-body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:.9rem;max-width:34rem;margin:0 auto;width:100%;animation:rise .5s ease}
@@ -200,6 +210,7 @@ nav.tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 3px 0 
       <div class="f"><label for="s-every">区切りの所作と一言を出す間隔</label><select id="s-every"><option value="0">出さない</option><option value="10">10分ごと</option><option value="20">20分ごと</option><option value="30">30分ごと</option></select></div>
       <div class="f"><label for="s-inter">幕間の長さ</label><select id="s-inter"><option value="30">30秒</option><option value="60">1分</option><option value="120">2分</option></select></div>
     </div><button type="button" class="btn sm" id="save-set">保存する</button> <span class="status" id="set-status"></span>
+    <div class="f" style="margin-top:.5rem"><label for="s-aichat">いつものチャット(イメージを頼む文をコピーしたあとに開く)</label><input id="s-aichat" placeholder="https://claude.ai/chat/…"></div>
     <div class="f" style="margin-top:.5rem"><label for="s-ntfy">閉じていても届く合図(ntfy のトピック名)</label><input id="s-ntfy" placeholder="例:人工反射と同じトピック、または別に作ったもの"></div>
     <div class="row" style="margin-top:.3rem"><button type="button" class="btn ghost sm" id="s-ntfy-test">試しに送る</button> <span class="status" id="ntfy-status"></span></div>
     <p class="note">トピックを入れると、人物に入ったときに、上の間隔ごとの「入り直す」合図を ntfy で予約します(持ち場の時間まで。なければ2時間まで)。レンズを閉じて作業していても、スマホに届きます。合図を押すと、入り直しの画面が開きます。退場すると、残りの合図は取り消します。トピックが空なら、今までどおりレンズを開いているあいだだけ、その人の一言が数秒出ます。</p></div>
@@ -333,7 +344,7 @@ const SE = (() => {
 <script>
 (function(){
 "use strict";
-const APP_VERSION = "2026-10-27 r10";
+const APP_VERSION = "2026-12-21 r11";
 const DATA = "roadmap/apps/lens/data.json";
 const K_CONS = "roadmap/apps/kenseiin/constitution.json", K_DATA = "roadmap/apps/kenseiin/data.json";
 const KEY_CONN = "lens-conn", KEY_LOCAL = "lens-local";
@@ -582,7 +593,9 @@ function watch(){
 }
 
 /* ───────── 入る儀式(短い・ふつう・深い)・退場と幕間・引き戻されたとき ───────── */
-const STEPS = { short: ["整える", "名", "体", "声", "なる"], normal: ["置く", "整える", "名", "世界", "体", "声", "受け取る", "なる"], deep: ["置く", "整える", "名", "世界", "記憶", "体", "声", "答える", "受け取る", "なる"] };
+const STEPS = { short: ["整える", "名", "イメージ", "体", "声", "なる"], normal: ["置く", "整える", "名", "イメージ", "世界", "体", "声", "受け取る", "なる"], deep: ["置く", "整える", "名", "イメージ", "世界", "記憶", "体", "声", "答える", "受け取る", "なる"] };
+// 「イメージ」は、その人のイメージの数だけ「イメージ#0」「イメージ#1」…に広げる(なければ飛ばす)
+const riteSteps = (p, list) => list.flatMap(n => n === "イメージ" ? (p.images || []).map((_, i) => "イメージ#" + i) : [n]);
 
 /* ───────── まとめて入れる・書き出す ─────────
    形式:{ "lens": "personas", "personas": [ { "name", "mark", "emoji", "color", "fields": { 項目のキー: 中身 }, "src": { 項目のキー: "■" | "▲" | "◆" | "？" } } ] }
@@ -656,11 +669,13 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
   b.textContent = v ? SRC[v][0] : "・"; b.title = v ? SRC[v][1] : "根拠の記号(押すと切り替わる)"; b.setAttribute("aria-label", "根拠の記号:" + (v ? SRC[v][1] : "なし")); });
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-sw]"); if (!b) return; const inp = document.querySelector('[data-pf="color"]'); if (inp) { inp.value = b.dataset.sw.toLowerCase(); updateMarkPreview(); } });
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-bp-done]"); if (!b || !state.rite) return; const r = state.rite; r.done = r.done || {}; r.done[b.dataset.bpDone] = !r.done[b.dataset.bpDone]; renderRite(); });
-function startRite(id, from){ hideCue(); state.rite = { kind: "on", id, steps: STEPS[state.data.settings.depth] || STEPS.normal, step: 0, situation: "", answer: "", put: "", breaths: 0, ans: {}, from: from || null }; se("open"); renderRite(); }
+function startRite(id, from){ hideCue(); state.rite = { kind: "on", id, steps: riteSteps(P(id) || {}, STEPS[state.data.settings.depth] || STEPS.normal), step: 0, situation: "", answer: "", put: "", breaths: 0, ans: {}, from: from || null }; se("open"); renderRite(); }
 function startOff(){ const a = state.data.active; if (!a) return; hideCue(); state.rite = { kind: "off", id: a.id, steps: ["退場", "日誌", "幕間"], step: 0, diary: "" }; renderRite(); }
 function startBack(){ const a = state.data.active; if (!a) return; hideCue(); state.rite = { kind: "back", id: a.id, steps: ["入口", "声", "世界"], step: 0 }; renderRite(); }
 let breathT = null, interT = null;
 function stepBody(r, p, name){
+  if (/^イメージ#/.test(name)) { const im = (p.images || [])[+name.split("#")[1]] || {};
+    return '<div class="rite-h">' + esc(im.sense || "イメージ") + '</div><div class="rite-text">' + esc(im.text || "") + "</div>"; }
   if (name === "置く") return '<div class="rite-h">置く</div><div class="rite-text">今、頭の中にあることを書いて、ここに置いていく。</div><textarea id="rt-put" rows="4" placeholder="不安、やり残し、気になっていること">' + esc(r.put) + '</textarea><div class="note">出てきたときに、ここにある</div>';
   if (name === "整える" || name === "入口") { r.done = r.done || {};
     const groups = BP.map(([g, its]) => [g, its.filter(it => bpFilled(p, it))]).filter(([, its]) => its.length), music = String(get(p, "bp.music") || "").trim();
@@ -691,7 +706,7 @@ function pickQs(p){ const iv = p.interview || {}, idx = INTERVIEW.map((q, i) => 
   const out = []; while (out.length < 3 && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); return out; }
 function renderRite(){
   const box = document.getElementById("rite"), r = state.rite; clearInterval(breathT); clearInterval(interT);
-  if (!r) { box.hidden = true; box.innerHTML = ""; return; }
+  if (!r) { imStop(); box.hidden = true; box.innerHTML = ""; box.classList.remove("im"); return; }
   const p = P(r.id); if (!p) { state.rite = null; return renderRite(); }
   const name = r.steps[r.step];
   if (name === "幕間" && !r.interEnd) r.interEnd = now() + (+state.data.settings.inter || 60) * 1000;
@@ -699,9 +714,11 @@ function renderRite(){
   const last = r.step === r.steps.length - 1, inter = name === "幕間";
   const next = r.kind === "on" && last ? '<button type="button" class="btn big" data-rt-on>なる</button>' : r.kind === "back" && last ? '<button type="button" class="btn big" data-rt-backdone>戻る</button>'
     : inter ? "<span></span>" : '<button type="button" class="btn" data-rt-next>' + (name === "体" && r.breaths < 6 ? "次へ(呼吸を数え終えると進みやすい)" : "次へ") + "</button>";
-  box.innerHTML = '<div class="rite-top"><span>' + (inter ? "幕間" : (r.step + 1) + " / " + r.steps.length) + '</span><div class="dots">' + r.steps.map((_, i) => '<span class="' + (i <= r.step ? "on" : "") + '"></span>').join("") + "</div>" +
+  const imStep = /^イメージ#/.test(name), im = imStep ? (p.images || [])[+name.split("#")[1]] : null; box.classList.toggle("im", !!im);
+  box.innerHTML = (im ? '<div class="im-layer" id="im-layer"></div>' : "") + '<div class="rite-top"><span>' + (inter ? "幕間" : (r.step + 1) + " / " + r.steps.length) + '</span><div class="dots">' + r.steps.map((_, i) => '<span class="' + (i <= r.step ? "on" : "") + '"></span>').join("") + "</div>" +
     (r.kind === "off" && r.step > 0 ? "<span></span>" : '<button type="button" class="linkbtn" data-rt-x>やめる</button>') + "</div>" +
     '<div class="rite-body">' + stepBody(r, p, name) + '</div><div class="rite-nav">' + (r.step > 0 && !inter && r.kind !== "off" ? '<button type="button" class="btn ghost" data-rt-back>もどる</button>' : "<span></span>") + next + "</div>";
+  imStop(); if (im) imShow(document.getElementById("im-layer"), im, true);
   const b = document.getElementById("breath");
   if (b) { let inn = true; const tick = () => { b.className = "breath " + (inn ? "in" : "out"); b.textContent = inn ? "吸う" : "吐く"; if (!inn) { r.breaths++; const n = document.getElementById("br-n"); if (n) n.textContent = Math.min(6, r.breaths) + " / 6"; } inn = !inn; }; tick(); breathT = setInterval(tick, 4000); }
   if (inter && r.interEnd > now()) interT = setInterval(() => { const n = document.getElementById("int-n"), left = Math.ceil((r.interEnd - now()) / 1000); if (left <= 0) { clearInterval(interT); renderRite(); se("tap"); } else if (n) n.textContent = left; }, 500);
@@ -714,7 +731,132 @@ async function commitQuiet(mutate){ if (mutate(state.data) === false) return; ls
   try { state.sha = await writeJson(DATA, state.data, state.sha); } catch (err) { try { const f = await readJson(DATA); state.data = norm(f.data); state.sha = f.sha; mutate(state.data); state.sha = await writeJson(DATA, state.data, state.sha); } catch (e) {} } }
 
 /* ───────── 人物帳 ───────── */
-function renderBook(){
+/* ───────── イメージ(r11) ─────────
+   人物ごとに、炎・視界・触れる・音・鼓動・香りなどの感覚を、絵かアニメーションで持つ。憑依の儀式の中で画面いっぱいに出す。
+   絵もアニメも、ふつうは AI に作ってもらう:頼む文をコピー →「いつものチャット」を開く → できた絵を入れる・アニメのコードを貼る。
+   まだ何もないときは、感覚ごとの下地の動き(アプリが持っているもの)を出す。ファイルは notion-daily の roadmap/apps/lens/media/ に置く */
+const SENSES = [["炎", "fire"], ["視界", "vision"], ["触れる", "touch"], ["音", "sound"], ["鼓動", "pulse"], ["香り", "smell"], ["自由", "free"]];
+const IM_PH = { "炎": "例:胸の奥で、炎が燃え盛っている。風が来るほど大きくなる", "視界": "例:周りが暗くなる。見えるのは、手元の一点だけ", "触れる": "例:冷たい水が手首を伝う。頭が澄んでいく",
+  "音": "例:雨が屋根を打っている。ほかの音は、もう届かない", "鼓動": "例:心臓がゆっくり、強く打つ。一打ちごとに体が前へ出る", "香り": "例:淹れたての緑茶の湯気。深く吸って、始める", "自由": "例:肩に重い鎧。重いほど、足が地面をつかむ" };
+const senseKey = n => (SENSES.find(x => x[0] === n) || [0, "free"])[1];
+const MEDIA = "roadmap/apps/lens/media/";
+const mediaMem = {};
+async function mediaGet(m){
+  if (!m || !m.path) return null; if (mediaMem[m.path]) return mediaMem[m.path];
+  const ck = "https://lens-media.local/" + m.path; let res = null, cache = null;
+  try { cache = await caches.open("lens-media"); res = await cache.match(ck); } catch (e) {}
+  if (!res) { if (!state.conn) return null; const r = await fetch(api(m.path) + "?ref=" + encodeURIComponent(state.conn.branch || "main"), { headers: hdr({ Accept: "application/vnd.github.raw" }), cache: "no-store" }); if (!r.ok) return null;
+    const bl = await r.blob(); res = new Response(bl, { headers: { "Content-Type": m.mime || bl.type || "application/octet-stream" } }); try { if (cache) await cache.put(ck, res.clone()); } catch (e) {} }
+  const v = m.kind === "anim" ? { html: await res.text() } : { url: URL.createObjectURL(await res.blob()) };
+  return mediaMem[m.path] = v;
+}
+async function mediaPut(path, b64, mime){
+  const r = await fetch(api(path), { method: "PUT", headers: hdr({ "Content-Type": "application/json" }), body: JSON.stringify({ message: "lens: イメージ", content: b64, branch: state.conn.branch || "main" }) });
+  if (!r.ok) throw new Error("保存できませんでした(" + r.status + ")");
+  try { const cache = await caches.open("lens-media"); await cache.put("https://lens-media.local/" + path, new Response(Uint8Array.from(atob(b64), c => c.charCodeAt(0)), { headers: { "Content-Type": mime } })); } catch (e) {}
+}
+const blobB64 = bl => new Promise((ok, ng) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.onerror = ng; fr.readAsDataURL(bl); });
+// 絵は長い辺 1600px までに縮めて webp にする(動く GIF はそのまま)
+async function shrink(file){
+  if (/gif$/i.test(file.type)) return { blob: file, ext: "gif", mime: "image/gif" };
+  const url = URL.createObjectURL(file), img = await new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = url; });
+  const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+  const bl = await new Promise(ok => c.toBlob(ok, "image/webp", .86)); return bl && bl.type === "image/webp" ? { blob: bl, ext: "webp", mime: "image/webp" } : { blob: await new Promise(ok => c.toBlob(ok, "image/jpeg", .88)), ext: "jpg", mime: "image/jpeg" };
+}
+// 頼む文:絵とアニメで分ける。どちらも、人物・感覚・描くものを入れる
+function imPrompt(p, im, kind){
+  const L = ["レンズ(人物になりきるアプリ)の「イメージ」に使う" + (kind === "anim" ? "アニメーション" : "絵") + "を作ってください。", "",
+    "人物:" + p.name + (get(p, "profile.age") ? "(" + get(p, "profile.age") + ")" : ""), "感覚:" + (im.sense || "自由"), "描くもの:" + (String(im.text || "").trim() || "(この人物らしい、その感覚のイメージ)"),
+    get(p, "world.scene") ? "その人の世界:" + lines(get(p, "world.scene")).slice(0, 3).join(" ") : "", "",
+    "使い方:憑依の儀式の中で、暗い画面いっぱいに出し、下のほうに上の「描くもの」の文を重ねます。見た瞬間に、体がその感覚になるものにしてください。", ""];
+  if (kind === "anim") L.push("作り方の決まり:", "・HTML ファイル1つだけ(外部のファイル・ライブラリ・画像・フォントは読み込まない)。canvas か CSS か SVG で動かす。",
+    "・画面いっぱいに広がり、縦長(スマホ)でも横長でも崩れない。背景は暗い色(#0D0B1A 前後)。", "・止まらずに、なめらかにずっとくり返す。文字は入れない。音は出さない。",
+    "・下の3分の1には文字を重ねるので、そこは暗め・静かめにする。", "・この人物の色 " + (p.color || "#B79CFF") + " を差し色にしてよい。", "・返すのは HTML のコードだけ(説明はいらない)。");
+  else L.push("描き方の決まり:", "・縦長(9:16)。文字・ロゴは入れない。", "・背景は暗く、この人物の色 " + (p.color || "#B79CFF") + " を差し色にしてよい。", "・下の3分の1には文字を重ねるので、そこは暗め・静かめにする。");
+  return L.filter((x, i, a) => !(x === "" && a[i - 1] === "")).join("\n");
+}
+async function copyText(t){ try { await navigator.clipboard.writeText(t); return true; } catch (e) {} try { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch (e) { return false; } }
+function imagesHtml(p){
+  const ims = p.images || [], open = state.imPaste;
+  return '<div class="card"><h2>イメージ<small>' + ims.length + "つ</small></h2>" +
+    (ims.length ? "" : '<p class="note" style="margin-top:0">炎・視界・触れる・音などの感覚を、絵かアニメで持つ。憑依の儀式の中で、画面いっぱいに出る。</p>') +
+    ims.map((im, i) => '<div class="imc"><div class="imth" data-imth="' + esc(p.id) + ":" + i + '"><span class="imk">' + (im.media ? (im.media.kind === "anim" ? "アニメ" : "絵") : "下地") + "</span></div>" +
+      '<div class="imb"><div class="imsn">' + esc(im.sense || "自由") + '</div><textarea rows="2" data-im-text="' + i + '" placeholder="' + esc(IM_PH[im.sense] || IM_PH["自由"]) + '">' + esc(im.text || "") + "</textarea>" +
+      '<div class="imacts"><span class="imseg"><b>頼む文 ⧉</b><button type="button" data-im-ask="' + i + ':img">絵</button><button type="button" data-im-ask="' + i + ':anim">アニメ</button></span>' +
+      '<span class="imseg"><b>入れる</b><label>絵<input type="file" accept="image/*" hidden data-im-file="' + i + '"></label><button type="button" data-im-paste="' + i + '">アニメ</button></span>' +
+      (im.media ? '<button type="button" class="linkbtn" data-im-unmedia="' + i + '">下地に戻す</button>' : "") + '<button type="button" class="linkbtn del" data-im-del="' + i + '">消す</button></div>' +
+      (open === i ? '<div class="f" style="margin-top:.4rem"><textarea id="im-code" rows="5" placeholder="AI が返した HTML のコードをそのまま貼る"></textarea><div class="row" style="margin-top:.3rem"><button type="button" class="btn sm" data-im-code="' + i + '">入れる</button><button type="button" class="linkbtn" data-im-paste="-1">やめる</button></div></div>' : "") +
+      "</div></div>").join("") +
+    '<div class="imadd">' + SENSES.map(([n]) => '<button type="button" class="btn ghost sm" data-im-add="' + n + '">＋ ' + n + "</button>").join("") + "</div></div>";
+}
+// 動き:下地(感覚ごと)・絵・アニメを、決まった枠の中に出す。動いているものは1か所にまとめて止められるようにする
+let imLoops = [], imRaf = 0;
+function imStop(){ imLoops = imLoops.filter(l => l.el.isConnected && !l.big); if (!imLoops.length) { cancelAnimationFrame(imRaf); imRaf = 0; } }
+function imTick(){ imLoops = imLoops.filter(l => l.el.isConnected); imLoops.forEach(l => l.sc.step()); imRaf = imLoops.length ? requestAnimationFrame(imTick) : 0; }
+async function imShow(box, im, big){
+  if (!box) return; const md = im.media ? await mediaGet(im.media).catch(() => null) : null; if (!box.isConnected) return;
+  if (md && md.url) { box.insertAdjacentHTML("afterbegin", '<img alt="" src="' + md.url + '">'); return; }
+  if (md && md.html) { const f = document.createElement("iframe"); f.setAttribute("sandbox", "allow-scripts"); f.setAttribute("aria-hidden", "true"); f.srcdoc = md.html; box.prepend(f); return; }
+  const cv = document.createElement("canvas"); box.prepend(cv); const sc = senseScene(senseKey(im.sense), cv);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { for (let n = 0; n < 120; n++) sc.step(); return; }
+  imLoops.push({ el: cv, sc, big: !!big }); if (!imRaf) imRaf = requestAnimationFrame(imTick);
+}
+function senseScene(k, cv){
+  const g = cv.getContext("2d"), R = Math.random, st = { t: 0 }; let W, H, d, P = [];
+  const size = () => { const r = cv.getBoundingClientRect(); d = window.devicePixelRatio || 1; W = cv.width = Math.max(1, r.width * d); H = cv.height = Math.max(1, r.height * d); P = []; }; size();
+  const small = () => W < 300;
+  const F = {
+    fire(){ const u = Math.max(.35, Math.min(2.2, W / (380 * d))), base = small() ? H * .98 : H * .7;
+      if (P.length < (small() ? 60 : 320)) for (let i = 0; i < (small() ? 2 : 8); i++) P.push({ x: W / 2 + (R() - .5) * W * .5 * (1 - R() * .5), y: base, vx: (R() - .5) * .8 * d * u, vy: -(1.4 + R() * 2.6) * d * u, l: 0, L: 60 + R() * 60, s: (14 + R() * 22) * d * u });
+      g.globalCompositeOperation = "source-over"; g.fillStyle = "rgba(13,11,26,.28)"; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "lighter";
+      P = P.filter(p => p.l < p.L); P.forEach(p => { p.l++; p.x += p.vx + Math.sin((p.y + st.t * 3) / (18 * d)) * .5 * d; p.y += p.vy; p.vx += (W / 2 - p.x) * .0009; const a = Math.max(.001, 1 - p.l / p.L), r = p.s * a, col = a > .6 ? "255,214,120" : a > .3 ? "240,130,50" : "190,50,30";
+        const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); gr.addColorStop(0, "rgba(" + col + "," + ((small() ? .55 : .3) * a) + ")"); gr.addColorStop(1, "rgba(" + col + ",0)"); g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fill(); }); g.globalCompositeOperation = "source-over"; },
+    vision(){ g.clearRect(0, 0, W, H); const cx = W / 2, cy = H * .45, close = .35 + .25 * Math.sin(st.t / 90); if (!P.length) for (let i = 0; i < 70; i++) P.push({ a: R() * 7, r: R() });
+      g.strokeStyle = "rgba(238,234,248,.18)"; g.lineWidth = 1.2 * d; P.forEach(p => { p.r -= .008; if (p.r < .05) p.r = 1; const r1 = Math.max(W, H) * p.r, r2 = r1 * .82; g.beginPath(); g.moveTo(cx + Math.cos(p.a) * r1, cy + Math.sin(p.a) * r1); g.lineTo(cx + Math.cos(p.a) * r2, cy + Math.sin(p.a) * r2); g.stroke(); });
+      const rr = Math.min(W, H) * close, gr = g.createRadialGradient(cx, cy, rr * .25, cx, cy, rr * 1.6); gr.addColorStop(0, "rgba(13,11,26,0)"); gr.addColorStop(1, "rgba(5,4,12,.96)"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.fillStyle = "rgba(240,163,94,.95)"; g.beginPath(); g.arc(cx, cy, (3 + 1.5 * Math.sin(st.t / 12)) * d, 0, 7); g.fill(); },
+    touch(){ g.fillStyle = "rgba(13,11,26,.18)"; g.fillRect(0, 0, W, H); if (st.t % 28 === 0 || !P.length) P.push({ x: W * (.3 + R() * .4), y: H * (.3 + R() * .4), r: 0 }); const M = Math.max(W, H) * .55;
+      P = P.filter(p => p.r < M); P.forEach(p => { p.r += 1.4 * d * (small() ? .4 : 1); const a = 1 - p.r / M; for (let j = 0; j < 3; j++) { const rr = p.r - j * 10 * d * (small() ? .4 : 1); if (rr <= 0) continue; g.strokeStyle = "rgba(140,200,240," + (.5 * a * (1 - j * .3)) + ")"; g.lineWidth = (2 - j * .5) * d; g.beginPath(); g.ellipse(p.x, p.y, rr, rr * .45, 0, 0, 7); g.stroke(); } }); },
+    sound(){ g.fillStyle = "rgba(13,11,26,.35)"; g.fillRect(0, 0, W, H); for (let i = 0; i < (small() ? 2 : 5); i++) P.push({ x: R() * W * 1.2, y: -10, v: (9 + R() * 6) * d * (small() ? .4 : 1), l: (10 + R() * 14) * d * (small() ? .4 : 1) });
+      g.strokeStyle = "rgba(166,159,196,.55)"; g.lineWidth = 1.1 * d; P = P.filter(p => p.y < H); P.forEach(p => { p.y += p.v; p.x -= p.v * .12; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x + p.l * .12, p.y - p.l); g.stroke(); }); },
+    pulse(){ g.clearRect(0, 0, W, H); const cx = W / 2, cy = H * .45, T = st.t % 70, b = T < 8 ? T / 8 : T < 14 ? 1 - (T - 8) / 6 * .6 : T < 20 ? .4 + (T - 14) / 6 * .5 : Math.max(0, .9 - (T - 20) / 50), r = Math.min(W, H) * (.22 + .08 * b);
+      const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r * 1.8); gr.addColorStop(0, "rgba(240,90,90," + (.25 + .45 * b) + ")"); gr.addColorStop(.5, "rgba(200,60,70," + (.12 + .2 * b) + ")"); gr.addColorStop(1, "rgba(13,11,26,0)"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      if (T === 0) P.push({ r }); P = P.filter(p => p.r < Math.max(W, H)); P.forEach(p => { p.r += 2.2 * d * (small() ? .4 : 1); g.strokeStyle = "rgba(240,122,122," + Math.max(0, .4 - p.r / Math.max(W, H) * .5) + ")"; g.lineWidth = 2 * d; g.beginPath(); g.arc(cx, cy, p.r, 0, 7); g.stroke(); }); },
+    smell(){ g.fillStyle = "rgba(13,11,26,.12)"; g.fillRect(0, 0, W, H); if (st.t % 9 === 0) P.push({ x: W / 2 + (R() - .5) * W * .2, y: H * .95, ph: R() * 7, l: 0 });
+      P = P.filter(p => p.l < 220); P.forEach(p => { p.l++; p.y -= .9 * d * (small() ? .4 : 1); const x = p.x + Math.sin(p.l / 22 + p.ph) * 16 * d * (p.l / 120) * (small() ? .4 : 1), a = Math.sin(Math.PI * p.l / 220) * .16; g.fillStyle = "rgba(200,230,200," + a + ")"; g.beginPath(); g.arc(x, p.y, (6 + p.l / 10) * d * (small() ? .35 : 1), 0, 7); g.fill(); }); },
+    free(){ g.fillStyle = "rgba(13,11,26,.08)"; g.fillRect(0, 0, W, H); const c = getComputedStyle(cv).getPropertyValue("--pcraw").trim() || "#B79CFF"; g.strokeStyle = c; g.globalAlpha = .35; g.lineWidth = 1.5 * d;
+      g.beginPath(); for (let x = 0; x <= W; x += 6 * d) g.lineTo(x, H / 2 + Math.sin(x / (40 * d) + st.t / 30) * H * .12 * Math.sin(st.t / 140)); g.stroke(); g.globalAlpha = 1; }
+  };
+  const f = F[k] || F.free;
+  return { step(){ if (!cv.isConnected) return; const r = cv.getBoundingClientRect(); if (Math.abs(r.width * d - W) > 2 || Math.abs(r.height * d - H) > 2) size(); st.t++; f(); } };
+}
+function imThumbs(){ document.querySelectorAll("[data-imth]").forEach(el => { if (el.dataset.on) return; el.dataset.on = "1"; const [pid, i] = el.dataset.imth.split(":"), p = P(pid), im = p && (p.images || [])[+i]; if (im) imShow(el, im, false); }); }
+async function imAction(b){
+  const p = state.open && P(state.open); if (!p) return false; const ims = () => (state.data.personas.find(x => x.id === p.id) || {}).images || [];
+  if (b.dataset.imAdd) { await commit(d => { const x = d.personas.find(y => y.id === p.id); if (!x) return false; (x.images = x.images || []).push({ id: uid(), sense: b.dataset.imAdd, text: "" }); }); imThumbs(); return true; }
+  if (b.dataset.imDel != null) { if (!confirm("このイメージを消しますか。")) return true; const i = +b.dataset.imDel; await commit(d => { const x = d.personas.find(y => y.id === p.id); if (!x || !x.images) return false; x.images.splice(i, 1); }); imThumbs(); return true; }
+  if (b.dataset.imUnmedia != null) { const i = +b.dataset.imUnmedia; await commit(d => { const x = d.personas.find(y => y.id === p.id); if (!x || !x.images || !x.images[i]) return false; delete x.images[i].media; }); imThumbs(); return true; }
+  if (b.dataset.imAsk) { const [i, kind] = b.dataset.imAsk.split(":"), im = ims()[+i]; if (!im) return true; const ok = await copyText(imPrompt(p, im, kind)); const u = String(state.data.settings.aichat || "").trim();
+    toast(ok ? "頼む文をコピーしました" + (u ? "。いつものチャットを開きます" : "") : "コピーできませんでした"); if (ok && /^https?:\/\//.test(u)) window.open(u, "_blank", "noopener"); return true; }
+  if (b.dataset.imPaste != null) { const i = +b.dataset.imPaste; state.imPaste = i < 0 ? null : i; renderBook(); imThumbs(); const t = document.getElementById("im-code"); if (t) t.focus(); return true; }
+  if (b.dataset.imCode != null) { const i = +b.dataset.imCode, code = (document.getElementById("im-code") || {}).value || "";
+    const html = (/```/.test(code) ? (code.match(/```(?:html)?\s*([\s\S]*?)```/i) || [0, code])[1] : code).trim();
+    if (!/<[a-z!]/i.test(html)) { toast("HTML のコードを貼ってください"); return true; } if (!state.conn) { toast("先に設定で GitHub に接続してください"); return true; }
+    const im = ims()[i]; if (!im) return true; const path = MEDIA + im.id + "-" + Date.now().toString(36) + ".html";
+    try { await mediaPut(path, b64e(html), "text/html"); } catch (e) { toast(e.message); return true; }
+    state.imPaste = null; await commit(d => { const x = d.personas.find(y => y.id === p.id), m = x && x.images && x.images[i]; if (!m) return false; m.media = { kind: "anim", path, mime: "text/html" }; }); imThumbs(); se("save"); toast("アニメを入れました"); return true; }
+  return false;
+}
+document.addEventListener("change", async e => { const t = e.target; if (!t || !t.dataset) return;
+  if (t.dataset.imText != null) { const i = +t.dataset.imText, v = t.value.trim(), pid = state.open; await commit(d => { const x = d.personas.find(y => y.id === pid), m = x && x.images && x.images[i]; if (!m || m.text === v) return false; m.text = v; }); imThumbs(); return; }
+  if (t.dataset.imFile != null) { const f = t.files && t.files[0]; if (!f) return; if (!state.conn) { toast("先に設定で GitHub に接続してください"); return; }
+    const i = +t.dataset.imFile, pid = state.open, p = P(pid), im = p && (p.images || [])[i]; if (!im) return; toast("絵を入れています…");
+    try { const sh = await shrink(f), path = MEDIA + im.id + "-" + Date.now().toString(36) + "." + sh.ext; await mediaPut(path, await blobB64(sh.blob), sh.mime);
+      await commit(d => { const x = d.personas.find(y => y.id === pid), m = x && x.images && x.images[i]; if (!m) return false; m.media = { kind: "img", path, mime: sh.mime }; }); imThumbs(); se("save"); toast("絵を入れました"); }
+    catch (err) { toast("入れられませんでした(" + (err.message || err) + ")"); } } });
+function renderBook(){ renderBook0(); setTimeout(imThumbs, 0); }
+function renderBook0(){
   const d = state.data, box = document.getElementById("book-main");
   document.getElementById("book-sub").textContent = d.personas.length + "人";
   const p = state.open && P(state.open);
@@ -727,7 +869,7 @@ function renderBook(){
     '<div class="active" style="' + pc(p) + '"><div class="nm">' + markHtml(p, 1.1) + esc(p.name) + "</div>" + (get(p, "voice.catch") ? '<div class="quote">「' + esc(get(p, "voice.catch")) + "」</div>" : "") +
     ((p.roots || []).length ? '<div class="chips">' + p.roots.map(id => { const r = rinenOf(id); return "<span>" + esc(r ? r.title : "(見つからない理念)") + "</span>"; }).join("") + "</div>" : '<p class="note">根っこの理念がまだ結びついていません(直すで選べます)</p>') + "</div>" +
     '<div class="card sec">' + (Object.keys(p.src || {}).length ? srcLegend() : "") + FIELDS.map(([sec, fs]) => { const vs = fs.filter(([k]) => String(get(p, k) || "").trim()); return vs.length ? "<h3>" + sec + "</h3>" + vs.map(([k, l]) => '<div class="note" style="margin:.2rem 0 0">' + esc(l) + '</div><div class="val">' + srcSym(p, k) + esc(get(p, k)) + "</div>").join("") : ""; }).join("") + "</div>" +
-    bpHtml(p) +
+    bpHtml(p) + imagesHtml(p) +
     '<div class="card"><h2>面接<small>' + ivN + " / " + INTERVIEW.length + "問</small></h2>" + interviewHtml(p) + "</div>" +
     '<div class="card"><h2>問答集<small>' + drills.length + "件</small></h2>" + (drills.slice(-5).reverse().map(x => '<div class="qa"><div class="q">' + md(x.date) + "・" + esc(x.situation) + (x.fit ? "・この人らしさ " + x.fit + "/5" : "") + '</div><div class="a">' + esc(x.answer) + "</div></div>").join("") || '<p class="note">問答のタブで、この人として答える練習をすると、ここにたまります。</p>') + "</div>" +
     '<div class="row"><button type="button" class="linkbtn del" data-delp="' + esc(p.id) + '">この人物を消す</button></div>';
@@ -789,7 +931,7 @@ function renderLog(){
       return '<li><span class="t">' + md(taskDay(l.from)) + " " + hm(l.from) + (l.to ? "〜" + hm(l.to) : "") + "</span> " + esc(p ? markText(p) + " " + p.name : "(消した人物)") + (l.depth ? "・なりきり " + l.depth + "/5" : "") + (l.depths && l.depths.length ? '<br><small>濃さの流れ:' + esc(trail(l)) + "</small>" : "") +
         (l.situation ? '<br><small>状況:' + esc(l.situation) + "</small>" : "") + (l.diary ? '<br><small>日誌:' + esc(l.diary) + "</small>" : "") + (l.slip ? '<br><small>素に戻ったところ:' + esc(l.slip) + "</small>" : "") + (l.seen ? '<br><small>見えたこと・やったこと:' + esc(l.seen) + "</small>" : "") + "</li>"; }).join("") || '<li class="note">まだありません。</li>') + "</ul></div>";
 }
-function renderSet(){ const st = state.data.settings, set = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = String(v); }; set("s-depth", st.depth); set("s-every", st.every); set("s-inter", st.inter); set("s-ntfy", st.ntfy || ""); }
+function renderSet(){ const st = state.data.settings, set = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = String(v); }; set("s-depth", st.depth); set("s-every", st.every); set("s-inter", st.inter); set("s-ntfy", st.ntfy || ""); set("s-aichat", st.aichat || ""); }
 /* ───────── 塗り替え:タスクなどへのマイナスのイメージを、本当にある良い面へ塗り替える ─────────
    札:対象・今のイメージ・新しいイメージ・合言葉。
    やってみたあとは、マイナスを選ばせない。どちらを選んでも前に進む:
@@ -861,6 +1003,7 @@ function renderPaint(){
 }
 document.addEventListener("click", async e => {
   const q = s => e.target.closest && e.target.closest(s); let b; const today = () => new Date(Date.now() - 4 * 3600e3 + 9 * 3600e3).toISOString().slice(0, 10);
+    if ((b = q("[data-im-add],[data-im-del],[data-im-unmedia],[data-im-ask],[data-im-paste],[data-im-code]")) && await imAction(b)) return;
   if (q("[data-pt-new]")) { state.paintEdit = "new"; renderPaint(); return; }
   if ((b = q("[data-pt-edit]"))) { state.paintEdit = b.dataset.ptEdit; renderPaint(); return; }
   if (q("[data-pt-cancel]")) { state.paintEdit = null; renderPaint(); return; }
@@ -967,7 +1110,7 @@ function bind(){
   window.addEventListener("hashchange", checkReentryHash);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) checkReentryHash(); });
   document.getElementById("save-set").addEventListener("click", async () => { const v = id => document.getElementById(id).value;
-    const st = { depth: v("s-depth"), every: +v("s-every"), inter: +v("s-inter"), ntfy: v("s-ntfy").trim().replace(/^https?:\/\/ntfy\.sh\//, "") }; await commit(d => { d.settings = Object.assign({}, d.settings, st); }); document.getElementById("set-status").textContent = "保存しました"; });
+    const st = { depth: v("s-depth"), every: +v("s-every"), inter: +v("s-inter"), ntfy: v("s-ntfy").trim().replace(/^https?:\/\/ntfy\.sh\//, ""), aichat: v("s-aichat").trim() }; await commit(d => { d.settings = Object.assign({}, d.settings, st); }); document.getElementById("set-status").textContent = "保存しました"; });
   document.getElementById("connect").addEventListener("click", async () => {
     const v = id => document.getElementById(id).value.trim(), c = { owner: v("c-owner"), repo: v("c-repo") || "notion-daily", branch: v("c-branch") || "main", token: v("c-token") };
     if (!c.owner || !c.token) { const st = document.getElementById("conn-status"); st.classList.add("err"); st.textContent = "ユーザー名とトークンを入れてください。"; return; }
